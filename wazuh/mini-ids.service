@@ -1,0 +1,22 @@
+# systemd unit: run Mini IDS on the Ubuntu victim as a service
+# Install:
+#   sudo git clone https://github.com/Omer9120/mini-ids /opt/mini-ids
+#   sudo cp mini-ids.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mini-ids
+# Check:  sudo systemctl status mini-ids   |   tail -f /var/log/mini-ids/alerts.jsonl
+
+[Unit]
+Description=Mini IDS network intrusion detection
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/mini-ids
+ExecStartPre=/bin/mkdir -p /var/log/mini-ids
+# enp0s8 = the host-only lab interface (check with: ip a)
+ExecStart=/usr/bin/python3 -m mini_ids --live -i enp0s8 --json /var/log/mini-ids/alerts.jsonl --no-color
+Restart=on-failure
+User=root
+
+[Install]
+WantedBy=multi-user.target

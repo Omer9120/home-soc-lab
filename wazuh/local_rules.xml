@@ -1,0 +1,156 @@
+<!--
+  Custom detection rules — Home SOC Lab
+  Install: /var/ossec/etc/rules/local_rules.xml, then
+           sudo /var/ossec/bin/wazuh-analysisd -t && sudo systemctl restart wazuh-manager
+  Custom rule IDs must be in the range 100000-120000.
+-->
+
+<!-- ================================================================
+     Mini IDS (my own Python IDS) — JSON alerts shipped by the agent
+     Each line in /var/log/mini-ids/alerts.jsonl looks like:
+     {"timestamp": ..., "severity": "HIGH", "detector": "port_scan", "source": "192.168.56.40",
+      "message": "...", "mitre_id": "T1046", "mitre_name": "...", "time": "..."}
+     ================================================================ -->
+<group name="mini_ids,ids,">
+
+  <rule id="100100" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="detector">\w+</field>
+    <field name="mitre_id">\w+</field>
+    <description>Mini IDS alert: $(message)</description>
+  </rule>
+
+  <rule id="100101" level="10">
+    <if_sid>100100</if_sid>
+    <field name="detector">^port_scan$</field>
+    <description>Mini IDS: port scan from $(source)</description>
+    <mitre><id>T1046</id></mitre>
+    <group>recon,</group>
+  </rule>
+
+  <rule id="100102" level="12">
+    <if_sid>100100</if_sid>
+    <field name="detector">^syn_flood$</field>
+    <description>Mini IDS: SYN flood detected ($(source))</description>
+    <mitre><id>T1498.001</id></mitre>
+    <group>dos,</group>
+  </rule>
+
+  <rule id="100103" level="12">
+    <if_sid>100100</if_sid>
+    <field name="detector">^arp_spoof$</field>
+    <description>Mini IDS: ARP spoofing / man-in-the-middle from MAC $(source)</description>
+    <mitre><id>T1557.002</id></mitre>
+    <group>mitm,</group>
+  </rule>
+
+  <rule id="100104" level="10">
+    <if_sid>100100</if_sid>
+    <field name="detector">^dns_anomaly$</field>
+    <description>Mini IDS: DNS tunneling / exfiltration indicator from $(source)</description>
+    <mitre><id>T1071.004</id></mitre>
+    <group>exfiltration,</group>
+  </rule>
+
+</group>
+
+<!-- ================================================================
+     Linux SSH
+     ================================================================ -->
+<group name="sshd,local_ssh,">
+
+  <!-- A successful login from an IP that Wazuh has just flagged for multiple
+       authentication failures (brute force). The attack worked. -->
+  <rule id="100200" level="13" timeframe="600">
+    <if_group>authentication_success</if_group>
+    <if_matched_group>authentication_failures</if_matched_group>
+    <same_source_ip />
+    <description>Possible compromise: successful login for $(dstuser) from $(srcip) after a brute-force attack</description>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,attack,</group>
+  </rule>
+
+  <!-- Direct root login over SSH (should be disabled: PermitRootLogin no) -->
+  <rule id="100210" level="10">
+    <if_group>authentication_success</if_group>
+    <user>^root$</user>
+    <description>Successful login directly as root from $(srcip)</description>
+    <mitre><id>T1078.003</id></mitre>
+  </rule>
+
+</group>
+
+<!-- ================================================================
+     Windows — account persistence
+     Needs auditing of "User Account Management" and "Security Group Management"
+     ================================================================ -->
+<group name="windows,local_windows,">
+
+  <rule id="100300" level="8">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4720$</field>
+    <description>Windows: new local user account created: $(win.eventdata.targetUserName)</description>
+    <mitre><id>T1136.001</id></mitre>
+    <group>account_changed,persistence,</group>
+  </rule>
+
+  <!-- S-1-5-32-544 = built-in Administrators group (same SID in every Windows language) -->
+  <rule id="100301" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4732$</field>
+    <field name="win.eventdata.targetSid">^S-1-5-32-544$</field>
+    <description>Windows: account $(win.eventdata.memberSid) added to the local Administrators group by $(win.eventdata.subjectUserName)</description>
+    <mitre><id>T1098</id></mitre>
+    <group>account_changed,privilege_escalation,</group>
+  </rule>
+
+  <!-- Correlation: a new user was created AND someone was made admin within 10 minutes -->
+  <rule id="100310" level="13" timeframe="600">
+    <if_sid>100301</if_sid>
+    <if_matched_sid>100300</if_matched_sid>
+    <same_location />
+    <description>Windows: new account created and made administrator within 10 minutes (backdoor account)</description>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1098</id>
+    </mitre>
+    <group>persistence,attack,</group>
+  </rule>
+
+</group>
+
+<!-- ================================================================
+     Sysmon — PowerShell abuse (Event ID 1: process creation)
+     ================================================================ -->
+<group name="sysmon,local_sysmon,">
+
+  <!-- powershell -e / -enc / -EncodedCommand <base64>: hides the real command -->
+  <rule id="100400" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-e(c|n[a-z]*)?\s+[A-Za-z0-9+/=]{20,}</field>
+    <description>Sysmon: PowerShell with an encoded command by $(win.eventdata.user)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027</id>
+    </mitre>
+    <group>execution,defense_evasion,</group>
+  </rule>
+
+  <!-- "Download cradle": download a script and run it in memory -->
+  <rule id="100401" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(downloadstring|downloadfile|invoke-webrequest|\biwr\b|net\.webclient).*(\biex\b|invoke-expression)|(\biex\b|invoke-expression).*(downloadstring|net\.webclient|invoke-webrequest|\biwr\b)</field>
+    <description>Sysmon: PowerShell download-and-execute (download cradle) by $(win.eventdata.user)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1105</id>
+    </mitre>
+    <group>execution,</group>
+  </rule>
+
+</group>
