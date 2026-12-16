@@ -15,11 +15,15 @@ On the `wazuh` VM (Ubuntu Server, 4 GB RAM or more, 2 CPUs):
 
 ```bash
 sudo apt update && sudo apt -y upgrade
-# Use the current version from the official Quickstart:
-# https://documentation.wazuh.com/current/quickstart.html
-curl -sO https://packages.wazuh.com/4.x/wazuh-install.sh   # replace 4.x with the version shown in the Quickstart
+curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
 sudo bash ./wazuh-install.sh -a
+
+# Stay on 4.14: do not upgrade by accident
+sudo apt-mark hold wazuh-manager wazuh-indexer wazuh-dashboard
 ```
+
+**Why 4.14 and not 5.0?** The custom rules in this lab use the Wazuh 4 XML format. Wazuh 5 rules
+are written in Sigma format, so these rules would have to be rewritten first.
 
 The installer prints the **admin password** at the end — save it.
 (Later: `sudo tar -O -xvf wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt`.)

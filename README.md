@@ -1,9 +1,9 @@
 # Home SOC Lab — Detection Engineering with Wazuh
 
-The design, setup guides and detection rules for a virtual Security Operations Center at home:
-a **Wazuh SIEM** that collects logs from a Linux server and a Windows workstation (with
-**Sysmon**), a **Kali Linux** attacker, **12 custom detection rules** mapped to MITRE ATT&CK,
-and 7 attack-and-detect exercises.
+A virtual Security Operations Center at home. Running today: a **Wazuh 4.14 SIEM** that monitors
+an Ubuntu server through the Wazuh agent, with **12 custom detection rules** mapped to MITRE
+ATT&CK. Planned next: a Windows workstation with **Sysmon**, a **Kali Linux** machine and the 7
+exercises below.
 
 The lab also integrates my own tools: alerts from my [Mini IDS](https://github.com/Omer9120/mini-ids) feed the
 SIEM, and my [Windows audit](https://github.com/Omer9120/windows-security-audit) and [firewall analyzer](https://github.com/Omer9120/firewall-analyzer)
@@ -14,11 +14,26 @@ measure the machines before and after hardening.
 - [x] Lab design, network plan and setup guides
 - [x] 12 custom Wazuh rules, with offline tests for the XML and the regular expressions
 - [x] 7 exercises and an incident report template
-- [ ] Build the virtual machines and install Wazuh
-- [ ] Test the rules on the server with `wazuh-logtest`
+- [x] Wazuh 4.14.11 server (manager, indexer, dashboard) on Ubuntu Server 24.04
+- [x] Ubuntu endpoint connected with the Wazuh agent
+- [x] All 12 rules loaded on the server without errors; rule 100210 tested with `wazuh-logtest`
+- [ ] Test the other rules on the server
+- [ ] Add the Windows and Kali machines
 - [ ] Run the exercises and publish screenshots and incident reports
 
+## Screenshots
+
+**The Ubuntu endpoint, active in the Wazuh dashboard**
+
+<img src="screenshots/agent-active.png" width="480" alt="Wazuh dashboard showing the agent ubuntu-victim as active">
+
+**My rule 100210 matching a sample root login line in `wazuh-logtest`**
+
+<img src="screenshots/rule-100210-logtest.png" width="640" alt="wazuh-logtest output: rule 100210, level 10">
+
 ## Architecture
+
+The full design. The Wazuh server and the Ubuntu machine are built; Windows and Kali are planned.
 
 ```
             Host-only network 192.168.56.0/24  (isolated from the internet and home LAN)
