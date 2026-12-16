@@ -1,15 +1,22 @@
 # Home SOC Lab — Detection Engineering with Wazuh
 
-A virtual Security Operations Center built at home: a **Wazuh SIEM** collects logs from a Linux
-server and a Windows workstation (with **Sysmon**), I attack them from **Kali Linux**, write
-**custom detection rules** mapped to MITRE ATT&CK, and document every investigation.
+The design, setup guides and detection rules for a virtual Security Operations Center at home:
+a **Wazuh SIEM** that collects logs from a Linux server and a Windows workstation (with
+**Sysmon**), a **Kali Linux** attacker, **12 custom detection rules** mapped to MITRE ATT&CK,
+and 7 attack-and-detect exercises.
 
-The lab also integrates my own tools: alerts from my [Mini IDS](https://github.com/Omer9120/mini-ids) are shipped into the
+The lab also integrates my own tools: alerts from my [Mini IDS](https://github.com/Omer9120/mini-ids) feed the
 SIEM, and my [Windows audit](https://github.com/Omer9120/windows-security-audit) and [firewall analyzer](https://github.com/Omer9120/firewall-analyzer)
-are used to harden the machines before and after the attacks.
+measure the machines before and after hardening.
 
-> **Status:** in progress — setting up the lab environment. Screenshots and incident reports
-> will be added to `screenshots/` and `exercises/` as each exercise is completed.
+## Status
+
+- [x] Lab design, network plan and setup guides
+- [x] 12 custom Wazuh rules, with offline tests for the XML and the regular expressions
+- [x] 7 exercises and an incident report template
+- [ ] Build the virtual machines and install Wazuh
+- [ ] Test the rules on the server with `wazuh-logtest`
+- [ ] Run the exercises and publish screenshots and incident reports
 
 ## Architecture
 
@@ -40,6 +47,7 @@ Not enough RAM for all four? Run only the VMs an exercise needs (Wazuh + one vic
 2. [Wazuh server](docs/02-wazuh-server.md)
 3. [Agents: Ubuntu, Windows + Sysmon](docs/03-agents.md)
 4. [Install the custom rules](docs/04-custom-rules.md) — [`wazuh/local_rules.xml`](wazuh/local_rules.xml)
+5. Background: [Firewall, SIEM, EDR and XDR](docs/05-siem-edr-xdr.md)
 
 ## Exercises
 
@@ -70,6 +78,15 @@ Each exercise has: goal, attack steps, what to look for in Wazuh, questions to a
 | 100310 | 13 | Windows: a user created and made admin within 10 minutes |
 | 100400 | 12 | Sysmon: PowerShell with an encoded command |
 | 100401 | 12 | Sysmon: PowerShell download cradle (DownloadString / Invoke-WebRequest + IEX) |
+
+### Test the rules offline
+
+```bash
+python -m unittest discover tests -v
+```
+
+Standard library only. The tests check the XML, the rule IDs and the PowerShell and Windows
+patterns against sample events, including normal commands that must **not** raise an alert.
 
 ## Safety
 
