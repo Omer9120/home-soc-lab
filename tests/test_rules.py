@@ -41,8 +41,14 @@ class RuleFile(unittest.TestCase):
     def test_parent_rules_exist(self):
         for rule in RULES.values():
             for tag in ("if_sid", "if_matched_sid"):
-                if rule.findtext(tag):
-                    self.assertIn(rule.findtext(tag), RULES)
+                parent = rule.findtext(tag)
+                if parent and int(parent) >= 100000:      # lower IDs are built-in Wazuh rules
+                    self.assertIn(parent, RULES)
+
+    def test_root_login_rule_only_follows_sshd(self):
+        # Regression: with if_group authentication_success it also fired on every sudo command.
+        self.assertEqual(RULES["100210"].findtext("if_sid"), "5715")
+        self.assertIsNone(RULES["100210"].find("if_group"))
 
     def test_readme_lists_the_custom_rules(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

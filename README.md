@@ -17,6 +17,7 @@ measure the machines before and after hardening.
 - [x] Wazuh 4.14.11 server (manager, indexer, dashboard) on Ubuntu Server 24.04
 - [x] Ubuntu endpoint connected with the Wazuh agent
 - [x] All 12 rules loaded on the server without errors; rule 100210 tested with `wazuh-logtest`
+- [x] First investigation: a false positive found, fixed and documented
 - [ ] Test the other rules on the server
 - [ ] Add the Windows and Kali machines
 - [ ] Run the exercises and publish screenshots and incident reports
@@ -30,6 +31,11 @@ measure the machines before and after hardening.
 **My rule 100210 matching a sample root login line in `wazuh-logtest`**
 
 <img src="screenshots/rule-100210-logtest.png" width="640" alt="wazuh-logtest output: rule 100210, level 10">
+
+## Investigations
+
+- [Rule 100210 fired on `sudo`](reports/2026-12-16-rule-100210-false-positive.md): a false positive
+  in my own rule, traced to the original log, fixed and tested again.
 
 ## Architecture
 
