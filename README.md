@@ -36,6 +36,11 @@ measure the machines before and after hardening.
 
 - [Rule 100210 fired on `sudo`](reports/2026-12-16-rule-100210-false-positive.md): a false positive
   in my own rule, traced to the original log, fixed and tested again.
+- [SSH brute force (failed)](reports/2026-12-25-ssh-brute-force.md): a password-guessing attack from
+  Kali, detected and correlated by Wazuh — no success, so no critical alert.
+- [SSH brute force that succeeds, with response](reports/2026-12-25-brute-force-success.md): the same
+  attack with the real password, a level 13 alert, and containment (lock account, kill sessions,
+  block IP).
 
 ## Architecture
 
