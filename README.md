@@ -36,8 +36,6 @@ measure the machines before and after hardening.
 
 - [Rule 100210 fired on `sudo`](reports/2026-12-16-rule-100210-false-positive.md): a false positive
   in my own rule, traced to the original log, fixed and tested again.
-- [XWorm installer on a personal laptop](reports/2026-12-18-xworm-incident.md): a real infection,
-  traced through the Windows event log and browser history to a probable fake download page.
 
 ## Architecture
 
