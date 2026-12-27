@@ -37,7 +37,9 @@ Defender may block or flag this — that is a detection too; note it in the repo
 
 - Event Viewer → Applications and Services → Microsoft → Windows → **Sysmon/Operational**,
   Event ID **1** (process creation). Look at `CommandLine`, `ParentImage`, `User`, `Hashes`.
-- Wazuh: `rule.id: 100400` (encoded) and `100401` (download cradle).
+- Wazuh: encoded commands are detected by the **built-in** rule `92057` (level 12,
+  "Powershell.exe spawned a powershell process which executed a base64 encoded command").
+  A custom rule is not needed here — see the report. Download cradle: `rule.id: 100401`.
 - Bonus: Event ID **3** (network connection) from `powershell.exe` to 192.168.56.40:8080.
 
 ## Questions

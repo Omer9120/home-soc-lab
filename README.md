@@ -44,6 +44,9 @@ measure the machines before and after hardening.
 - [Backdoor admin account on Windows](reports/2026-12-27-windows-backdoor-account.md): an attacker
   creates a local user and makes it an administrator; a Wazuh correlation rule ties the two steps
   into one level 13 "backdoor account" alert.
+- [Encoded PowerShell, and a lesson in rule precedence](reports/2026-12-27-encoded-powershell.md):
+  debugging why a custom rule never fired — a dropped agent→manager connection, and discovering the
+  built-in rule 92057 already covered the detection.
 
 ## Architecture
 
