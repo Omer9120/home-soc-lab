@@ -41,6 +41,9 @@ measure the machines before and after hardening.
 - [SSH brute force that succeeds, with response](reports/2026-12-25-brute-force-success.md): the same
   attack with the real password, a level 13 alert, and containment (lock account, kill sessions,
   block IP).
+- [Backdoor admin account on Windows](reports/2026-12-27-windows-backdoor-account.md): an attacker
+  creates a local user and makes it an administrator; a Wazuh correlation rule ties the two steps
+  into one level 13 "backdoor account" alert.
 
 ## Architecture
 
