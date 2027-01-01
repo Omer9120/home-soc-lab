@@ -137,7 +137,8 @@
 
   <!-- "Download cradle": download a script and run it in memory -->
   <rule id="100401" level="12">
-    <if_group>sysmon_event1</if_group>
+    <if_sid>92000</if_sid>  <!-- 92000 = Sysmon Event 1 (process creation) base rule in this ruleset -->
+
     <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)(downloadstring|downloadfile|invoke-webrequest|\biwr\b|net\.webclient).*(\biex\b|invoke-expression)|(\biex\b|invoke-expression).*(downloadstring|net\.webclient|invoke-webrequest|\biwr\b)</field>
     <description>Sysmon: PowerShell download-and-execute (download cradle) by $(win.eventdata.user)</description>
